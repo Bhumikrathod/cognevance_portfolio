@@ -6,9 +6,9 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 // ---- Edit these with your own details ----
 const NAME = "Bhumika Rathod";
-const EMAIL = "your.email@example.com";
-const GITHUB = "https://github.com/YOUR_USERNAME";
-const LINKEDIN = "https://www.linkedin.com/in/YOUR_USERNAME";
+const EMAIL = "rathodbhumika108@gmail.com";
+const GITHUB = "https://github.com/Bhumikrathod";
+const LINKEDIN = "https://www.linkedin.com/in/bhumika-rathod-7651b42b2";
 
 const skillGroups = [
   { title: "Frontend", items: ["HTML", "CSS", "JavaScript", "React"] },
@@ -73,11 +73,17 @@ export default function App() {
         // Convert the form fields into a plain object
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-      if (!res.ok) throw new Error("Request failed");
+      // Read the error message sent by the server, if any
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Request failed");
       form.reset();
-      setStatus("Message sent. Thank you!");
-    } catch {
-      setStatus("Message not sent. Please try again.");
+      setStatus("Thank you! Your message has been sent. I will reply soon.");
+    } catch (err) {
+      setStatus(
+        err.message === "Failed to fetch"
+          ? "Could not reach the server. Please try again later."
+          : err.message
+      );
     }
     setSending(false);
   }
@@ -112,10 +118,11 @@ export default function App() {
             <div className="buttons">
               <a className="btn primary" href="#projects">View my work</a>
               <a className="btn" href="#contact">Contact me</a>
+              <a className="btn" href="/BHhumika_Rathod_Full_Stack_Developer_Resume.pdf" download>Download Resume</a>
             </div>
           </div>
           <div className="hero-card" aria-hidden="true">
-            <div className="avatar">{NAME.split(" ").map((w) => w[0]).join("")}</div>
+            <img className="avatar" src="/bhumi.jpg" alt={NAME} />
             <div className="chips">
               <span>React</span><span>Node.js</span><span>MongoDB</span>
             </div>

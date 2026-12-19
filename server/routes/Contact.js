@@ -4,12 +4,23 @@ const Message = require("../models/Message");
 
 const router = express.Router();
 
+// Simple email format check
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 router.post("/", async (req, res) => {
     const { name, email, message } = req.body;
 
-    // Basic validation: all fields are required
+    // All fields are required
     if (!name || !email || !message) {
         return res.status(400).json({ error: "Name, email and message are required." });
+    }
+    // Email must look valid
+    if (!emailPattern.test(email)) {
+        return res.status(400).json({ error: "Please enter a valid email address." });
+    }
+    // Message must have some content
+    if (message.trim().length < 5) {
+        return res.status(400).json({ error: "Message must be at least 5 characters." });
     }
 
     try {
