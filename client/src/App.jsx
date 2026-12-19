@@ -118,7 +118,7 @@ export default function App() {
             <div className="buttons">
               <a className="btn primary" href="#projects">View my work</a>
               <a className="btn" href="#contact">Contact me</a>
-              <a className="btn" href="/BHhumika_Rathod_Full_Stack_Developer_Resume.pdf" download>Download Resume</a>
+              <a className="btn" href="/Bhumika_Rathod_Full_Stack_Developer_Resume.pdf" download>Download Resume</a>
             </div>
           </div>
           <div className="hero-card" aria-hidden="true">
