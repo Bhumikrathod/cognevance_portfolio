@@ -1,8 +1,18 @@
 // Contact form route: POST /api/contact
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const Message = require("../models/Message");
 
 const router = express.Router();
+
+// Allow only 5 messages per IP every 15 minutes
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Too many messages. Please try again later." },
+});
 
 // Simple email format check
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,8 +58,15 @@ async function sendNotification({ name, email, message }) {
     console.log("Email notification sent to", process.env.NOTIFY_EMAIL);
 }
 
-router.post("/", async (req, res) => {
-    const { name, email, message } = req.body;
+// Only ONE route here: the rate limiter runs first, then the handler
+router.post("/", limiter, async (req, res) => {
+    const { name, email, message, website } = req.body;
+
+    // Honeypot: real visitors never fill this hidden field, bots do.
+    // Pretend success so bots do not learn they were caught.
+    if (website) {
+        return res.status(201).json({ success: true });
+    }
 
     // All fields are required
     if (!name || !email || !message) {

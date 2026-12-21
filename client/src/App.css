@@ -10,8 +10,9 @@
 }
 
 /* Dark mode colors */
+/* Dark mode: follows the system unless the visitor picked a theme with the button */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1730;
     --text: #eaeefb;
     --muted: #a2accb;
@@ -20,6 +21,16 @@
     --box: #19254a;
     --line: #2a3866;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1730;
+  --text: #eaeefb;
+  --muted: #a2accb;
+  --accent: #8fa2ff;
+  --accent2: #ff8a65;
+  --box: #19254a;
+  --line: #2a3866;
 }
 
 * {
@@ -34,7 +45,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 1rem/1.7 "Segoe UI", system-ui, sans-serif;
+  font: 1rem/1.7 "Poppins", "Segoe UI", system-ui, sans-serif;
+  overflow-x: hidden;
 }
 
 a {
@@ -58,7 +70,9 @@ nav {
   justify-content: space-between;
   align-items: center;
   padding: 0.9rem 8vw;
-  background: var(--box);
+  background: color-mix(in srgb, var(--box) 80%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -177,6 +191,12 @@ h1 {
   background: linear-gradient(135deg, var(--accent), var(--accent2));
 }
 
+/* Hide the broken-image text if the photo fails to load */
+.avatar {
+  font-size: 0;
+  color: transparent;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -237,8 +257,9 @@ h1 {
 }
 
 .card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent);
+  transform: translateY(-6px);
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--accent), 0 18px 40px rgba(59, 79, 216, 0.18);
 }
 
 .card p {
@@ -293,7 +314,7 @@ textarea:focus {
   outline: 2px solid var(--accent);
 }
 
-.status {
+.status-text {
   margin: 0;
   min-height: 1.5rem;
 }
@@ -358,6 +379,128 @@ footer {
   }
 }
 
+/* Prevent sideways scroll from the hero glow */
+body {
+  overflow-x: hidden;
+}
+
+/* Theme toggle button */
+.theme {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Soft glow behind the hero and a ring around the photo */
+.hero {
+  position: relative;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 5%;
+  right: 0;
+  width: 460px;
+  height: 460px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+}
+
+.hero-card {
+  box-shadow: 0 20px 50px rgba(59, 79, 216, 0.15);
+}
+
+.avatar {
+  border: 4px solid var(--box);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* About section and timeline */
+.about {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+}
+
+.about p {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid var(--line);
+}
+
+.timeline li {
+  position: relative;
+  padding-bottom: 1.25rem;
+  color: var(--muted);
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.25rem - 6px);
+  top: 0.45rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent2);
+}
+
+.timeline strong {
+  display: block;
+  color: var(--text);
+}
+
+/* Project thumbnail and status badge */
+.thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 130px;
+  margin: -1.5rem -1.5rem 1rem;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  font-size: 2.6rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.status {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--box);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .about {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -370,4 +513,209 @@ footer {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Honeypot field is moved off screen so only bots see it */
+.hp {
+  position: absolute;
+  left: -9999px;
+}
+
+/* Active nav link */
+nav li a.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Scroll progress bar at the very top */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+/* Typing animation line */
+.hero .role {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.role span {
+  color: var(--accent);
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background: var(--accent2);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Back to top button */
+.to-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1.3rem;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* Skill level bars */
+.levels {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+  max-width: 100%;
+}
+
+.level-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.fill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s ease 0.2s;
+}
+
+/* Bars grow when the block scrolls into view */
+.levels.show .fill {
+  width: var(--w);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levels .fill {
+    width: var(--w);
+  }
+}
+
+@media print {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Two-column grid so four cards form a neat 2 x 2 block */
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 700px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Gradient text for highlighted words */
+.grad {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dotted pattern behind the hero */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4vw;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(var(--line) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+
+/* Stats strip */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.stats strong {
+  display: block;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+.stats span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 700px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Small label above each section title */
+.eyebrow {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--accent2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Subtle colored band behind Skills and Experience */
+#skills,
+#education {
+  position: relative;
+}
+
+#skills::before,
+#education::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
 }
